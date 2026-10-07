@@ -75,7 +75,9 @@ std::unique_ptr<Node> deserializeNode(const json& j) {
     j.at("scale")[0].get<float>(),
     j.at("scale")[1].get<float>()
   };
-  glm::vec1 rotation { j.at("rotation").get<float>() };
+  glm::vec1 rotation {
+    j.at("rotation").get<float>() 
+  };
 
   if (type == "Sprite") {
     return std::make_unique<Sprite>(
@@ -90,7 +92,7 @@ std::unique_ptr<Node> deserializeNode(const json& j) {
   throw std::runtime_error("deserializeNode: unknown node type '" + type + "'");
 }
 
-void saveSceneToFile(const Node& root, const std::string& path) {
+void saveSceneToFile(Node& root, const std::string& path) {
   std::filesystem::path filePath(path);
   if (filePath.has_parent_path()) {
     std::filesystem::create_directories(filePath.parent_path());
@@ -100,7 +102,8 @@ void saveSceneToFile(const Node& root, const std::string& path) {
   if (!file.is_open()) {
     throw std::runtime_error("saveSceneToFile: failed to open '" + path + "' for writing");
   }
-  file << serializeNode(root).dump(2);
+  // file << serializeNode(root).dump(2);
+  file << root.serialize().dump(2);
 }
 
 std::unique_ptr<Node> loadSceneFromFile(const std::string& path) {

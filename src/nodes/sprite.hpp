@@ -33,6 +33,13 @@ public:
   bool dirty = false;
   int quadIndex = -1;
 
+  nlohmann::json serialize() override {
+    nlohmann::json base_json = Node2D::serialize();
+    base_json["type"] =  "Sprite";
+    base_json["texturePath"] =  this->texturePath;
+    return base_json;
+  }
+
 private:
   std::string lastTexturePath;
 };

@@ -10,12 +10,12 @@
             0.0,
             1.0
           ],
-          "rotation": 54.97924041748047,
+          "rotation": 2.7209830284118652,
           "scale": [
             1.0,
             1.0
           ],
-          "texturePath": "assets",
+          "texturePath": "assets/textures/circle.png",
           "type": "Sprite"
         }
       ],
@@ -25,12 +25,12 @@
         0.0,
         1.0
       ],
-      "rotation": 55.979217529296875,
+      "rotation": 3.7209815979003906,
       "scale": [
         1.0,
         1.0
       ],
-      "texturePath": "assets/textures/texture.jpg",
+      "texturePath": "assets/textures/circle.png",
       "type": "Sprite"
     }
   ],
@@ -40,11 +40,11 @@
     0.0,
     0.0
   ],
-  "rotation": 53.97926330566406,
+  "rotation": 1.7209782600402832,
   "scale": [
     2.0,
     2.0
   ],
-  "texturePath": "assets/textures/rockTexture.jpg",
+  "texturePath": "assets/textures/circle.png",
   "type": "Sprite"
 }

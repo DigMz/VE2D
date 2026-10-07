@@ -1,0 +1,1 @@
+Add Serialize and Deserialize functions for each node type instead of iterating on all different types

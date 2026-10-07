@@ -31,6 +31,16 @@ public:
   glm::vec2 get_global_scale();
   glm::vec1 get_global_rotation();
 
+
+  nlohmann::json serialize() override {
+    nlohmann::json base_json = Node::serialize();
+    base_json["type"] = "Node2D";
+    base_json["position"] = {this->position.x, this->position.y, this->position.z};
+    base_json["scale"] = {this->scale.x, this->scale.y};
+    base_json["rotation"] = this->rotation.x;
+    return base_json;
+  }
+
 protected:
   glm::vec3 global_position;
   glm::vec2 global_scale;

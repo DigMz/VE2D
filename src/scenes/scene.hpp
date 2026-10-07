@@ -50,7 +50,7 @@ public:
     root->children.push_back(std::make_unique<T>(std::forward<Args>(args)...));
   }
 
-  void addSprite(std::unique_ptr<Sprite> canvasItem);
+  void addSprite(std::unique_ptr<Sprite> sprite);
 
   void printDebug() {
     renderer->printDebug();

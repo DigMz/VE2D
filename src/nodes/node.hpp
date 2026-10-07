@@ -6,6 +6,8 @@
 #include <utility>
 #include <vector>
 
+#include <nlohmann/json.hpp>
+
 class Node {
 public:
   std::string name = "Node";
@@ -27,6 +29,22 @@ public:
   }
 
   void switchParent(Node* parent);
+
+  virtual nlohmann::json serialize() {
+    return {
+      {"children", this->serializeChildren()},
+      {"type", "Node"},
+      {"name", this->name},
+    };
+  }
+
+  nlohmann::json serializeChildren() {
+    nlohmann::json children = nlohmann::json::array();
+    for (const std::unique_ptr<Node>& child : this->children) {
+      children.push_back(child->serialize());
+    }
+    return children;
+  }
 
 protected:
   Node* parent = nullptr;
