@@ -18,6 +18,10 @@ Node::Node(
   children(std::move(children))
 {}
 
+Node::Node(const nlohmann::json& j) :
+  Node(j.value("name", std::string("Node")), {})
+{}
+
 void Node::init() {
   _init();
   for (std::unique_ptr<Node> &child : children) {

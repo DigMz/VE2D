@@ -7,7 +7,7 @@
 #include <memory>
 #include <string>
 
-std::unique_ptr<Node> deserializeNode(const nlohmann::json& j);
+std::unique_ptr<Node> deserialize(const nlohmann::json& j);
 
 // Throws std::runtime_error on I/O failure.
 void saveSceneToFile(Node& root, const std::string& path);

@@ -15,6 +15,7 @@ public:
 
   Node(std::vector<std::unique_ptr<Node>> children);
   Node(std::string name, std::vector<std::unique_ptr<Node>> children);
+  explicit Node(const nlohmann::json& j);
   virtual ~Node() = default;
   Node(Node&&) = default;
   Node& operator=(Node&&) = default;

@@ -2,53 +2,50 @@
 
 #include "nodes/node2D.hpp"
 #include "nodes/sprite.hpp"
-#include "utils/utils.hpp"
 
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <stdexcept>
+#include <unordered_map>
 
 using json = nlohmann::json;
 
-std::unique_ptr<Node> deserializeNode(const json& j) {
-  std::vector<std::unique_ptr<Node>> children;
+namespace {
+
+// The one place in the codebase allowed to know about every concrete Node
+// subclass at once, so node.hpp/node2D.hpp/sprite.hpp never have to include
+// each other.
+const std::unordered_map<std::string, std::function<std::unique_ptr<Node>(const json&)>>& nodeFactories() {
+  static const std::unordered_map<std::string, std::function<std::unique_ptr<Node>(const json&)>> factories = {
+    {"Node",   [](const json& j) { return std::make_unique<Node>(j); }},
+    {"Node2D", [](const json& j) { return std::make_unique<Node2D>(j); }},
+    {"Sprite", [](const json& j) { return std::make_unique<Sprite>(j); }},
+  };
+  return factories;
+}
+
+
+} // namespace
+
+std::unique_ptr<Node> deserialize(const json& j) {
+  const std::string type = j.value("type", std::string("Node"));
+
+  const auto& factories = nodeFactories();
+  const auto it = factories.find(type);
+  if (it == factories.end()) {
+    throw std::runtime_error("from_json: unknown node type '" + type + "'");
+  }
+
+  std::unique_ptr<Node> node = it->second(j);
+
   if (j.contains("children")) {
     for (const json& childJson : j.at("children")) {
-      children.push_back(deserializeNode(childJson));
+      node->children.push_back(deserialize(childJson));
     }
   }
 
-  const std::string type = j.value("type", std::string("Node"));
-  const std::string name = j.value("name", type);
-
-  if (type == "Node") {
-    return std::make_unique<Node>(name, std::move(children));
-  }
-
-  glm::vec3 position {
-    j.at("position")[0].get<float>(),
-    j.at("position")[1].get<float>(),
-    j.at("position")[2].get<float>()
-  };
-  glm::vec2 scale {
-    j.at("scale")[0].get<float>(),
-    j.at("scale")[1].get<float>()
-  };
-  glm::vec1 rotation {
-    j.at("rotation").get<float>() 
-  };
-
-  if (type == "Sprite") {
-    return std::make_unique<Sprite>(
-      std::move(children), position, scale, rotation,
-      j.value("texturePath", std::string(DEFAULT_TEXTURE_PATH)), name
-    );
-  }
-  if (type == "Node2D") {
-    return std::make_unique<Node2D>(std::move(children), position, scale, rotation, name);
-  }
-
-  throw std::runtime_error("deserializeNode: unknown node type '" + type + "'");
+  return node;
 }
 
 void saveSceneToFile(Node& root, const std::string& path) {
@@ -77,5 +74,5 @@ std::unique_ptr<Node> loadSceneFromFile(const std::string& path) {
     throw std::runtime_error("loadSceneFromFile: failed to parse '" + path + "': " + std::string(e.what()));
   }
 
-  return deserializeNode(j);
+  return deserialize(j);
 }

@@ -36,6 +36,21 @@ Sprite::Sprite (
   lastTexturePath(texturePath)
 { }
 
+Sprite::Sprite(const nlohmann::json& j) : Sprite(
+  {},
+  j.contains("position")
+    ? glm::vec3{j.at("position")[0].get<float>(), j.at("position")[1].get<float>(), j.at("position")[2].get<float>()}
+    : glm::vec3(0.0f),
+  j.contains("scale")
+    ? glm::vec2{j.at("scale")[0].get<float>(), j.at("scale")[1].get<float>()}
+    : glm::vec2(1.0f),
+  j.contains("rotation")
+    ? glm::vec1{j.at("rotation").get<float>()}
+    : glm::vec1(0.0f),
+  j.value("texturePath", std::string(DEFAULT_TEXTURE_PATH)),
+  j.value("name", std::string("Sprite"))
+) {}
+
 void Sprite::_init() {
   std::cout << "Init CanvasItem: " << texturePath << std::endl;
 }

@@ -23,6 +23,8 @@ public:
     std::string name = "Sprite"
   );
 
+  explicit Sprite(const nlohmann::json& j);
+
   void _init() override;
   void _ready() override;
   void _process(float deltaTime, bool temporal) override;

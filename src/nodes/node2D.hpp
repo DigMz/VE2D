@@ -19,6 +19,8 @@ public:
     std::string name = "Node2D"
   );
 
+  explicit Node2D(const nlohmann::json& j);
+
   void virtual updateTransform();
 
   glm::vec3 position;
