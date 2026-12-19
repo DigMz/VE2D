@@ -7,7 +7,6 @@
 #include <memory>
 #include <string>
 
-nlohmann::json serializeNode(const Node& node);
 std::unique_ptr<Node> deserializeNode(const nlohmann::json& j);
 
 // Throws std::runtime_error on I/O failure.

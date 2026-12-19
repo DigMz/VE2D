@@ -1,1 +1,1 @@
-Add Serialize and Deserialize functions for each node type instead of iterating on all different types
+Add from_json functions, scene_serializer handles children and type specification, can't have node.hpp import sprite.hpp which imports node.hpp

@@ -80,15 +80,6 @@ void Scene::process(float deltaTime, bool temporal) {
   root->process(deltaTime, temporal);
   updateNode2DTransforms(*root);
 
-  // Go through every node, add unique textures to the renderer, and map its id
-  funcTree( [&](std::unique_ptr<Node> &node) -> void {
-    if (Sprite* sprite = dynamic_cast<Sprite*>(node.get())) {
-      if (sprite->dirty) {
-        updateSpriteDataOnRenderer(*sprite);
-        sprite->dirty = false;
-      }
-    }
-  });
 }
 
 void Scene::recordFrame(
@@ -103,6 +94,15 @@ void Scene::recordFrame(
   std::function<void(vk::raii::CommandBuffer&)> overlayDraw,
   bool sceneToViewport
 ) {
+  // Go through every node, add unique textures to the renderer, and map its id
+  funcTree( [&](std::unique_ptr<Node> &node) -> void {
+    if (Sprite* sprite = dynamic_cast<Sprite*>(node.get())) {
+      if (sprite->dirty) {
+        updateSpriteDataOnRenderer(*sprite);
+        sprite->dirty = false;
+      }
+    }
+  });
   renderer->recordFrame(
    commandBuffer,
    swapChainImage,

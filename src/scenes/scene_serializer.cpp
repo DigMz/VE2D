@@ -10,47 +10,6 @@
 
 using json = nlohmann::json;
 
-namespace {
-
-json serializeChildren(const Node& node) {
-  json children = json::array();
-  for (const std::unique_ptr<Node>& child : node.children) {
-    children.push_back(serializeNode(*child));
-  }
-  return children;
-}
-
-} // namespace
-
-json serializeNode(const Node& node) {
-  if (const Sprite* sprite = dynamic_cast<const Sprite*>(&node)) {
-    return {
-      {"type", "Sprite"},
-      {"name", sprite->name},
-      {"position", {sprite->position.x, sprite->position.y, sprite->position.z}},
-      {"scale", {sprite->scale.x, sprite->scale.y}},
-      {"rotation", sprite->rotation.x},
-      {"texturePath", sprite->texturePath},
-      {"children", serializeChildren(node)}
-    };
-  }
-  if (const Node2D* node2D = dynamic_cast<const Node2D*>(&node)) {
-    return {
-      {"type", "Node2D"},
-      {"name", node2D->name},
-      {"position", {node2D->position.x, node2D->position.y, node2D->position.z}},
-      {"scale", {node2D->scale.x, node2D->scale.y}},
-      {"rotation", node2D->rotation.x},
-      {"children", serializeChildren(node)}
-    };
-  }
-  return {
-    {"type", "Node"},
-    {"name", node.name},
-    {"children", serializeChildren(node)}
-  };
-}
-
 std::unique_ptr<Node> deserializeNode(const json& j) {
   std::vector<std::unique_ptr<Node>> children;
   if (j.contains("children")) {
@@ -102,7 +61,6 @@ void saveSceneToFile(Node& root, const std::string& path) {
   if (!file.is_open()) {
     throw std::runtime_error("saveSceneToFile: failed to open '" + path + "' for writing");
   }
-  // file << serializeNode(root).dump(2);
   file << root.serialize().dump(2);
 }
 
