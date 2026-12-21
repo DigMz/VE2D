@@ -60,8 +60,6 @@ void Sprite::_ready() {
 }
 
 void Sprite::_process(float deltaTime, bool temporal) {
-  if (temporal) rotation += 3.14159 * deltaTime;
-
   if (lastTexturePath != texturePath) { dirty = true; }
   lastTexturePath = texturePath;
 }
