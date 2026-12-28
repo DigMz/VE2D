@@ -3,6 +3,7 @@
 #include "nodes/node.hpp"
 #include "nodes/node2D.hpp"
 #include "nodes/sprite.hpp"
+#include "utils/utils.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -19,7 +20,10 @@ void Scene::funcTree(std::function<void(std::unique_ptr<Node>&)> func) { _funcTr
 
 void Scene::pushSpriteDataToRenderer(Sprite &sprite) {
   if (!textureIdRef.contains(sprite.texturePath)) {
-    textureIdRef[sprite.texturePath] = renderer->addTexture(sprite.texturePath);
+    int textureId = renderer->addTexture(sprite.texturePath);
+    textureIdRef[sprite.texturePath] = textureId >= 0
+      ? textureId
+      : textureIdRef.at(DEFAULT_TEXTURE_PATH);
   }
   sprite.textureId = textureIdRef[sprite.texturePath];
 
@@ -34,13 +38,16 @@ void Scene::pushSpriteDataToRenderer(Sprite &sprite) {
 
 void Scene::updateSpriteDataOnRenderer(Sprite &sprite) {
   if (!textureIdRef.contains(sprite.texturePath)) {
-    textureIdRef[sprite.texturePath] = renderer->addTexture(sprite.texturePath);
+    int textureId = renderer->addTexture(sprite.texturePath);
+    textureIdRef[sprite.texturePath] = textureId >= 0
+      ? textureId
+      : textureIdRef.at(DEFAULT_TEXTURE_PATH);
   }
   sprite.textureId = textureIdRef[sprite.texturePath];
 
   renderer->updateQuadObject({
     .position = {-sprite.get_global_position().x, sprite.get_global_position().y, -sprite.get_global_position().z},
-    .rotation = sprite.get_global_rotation().x,
+    .rotation = -sprite.get_global_rotation().x,
     .scale = {sprite.get_global_scale().x, sprite.get_global_scale().y},
     .color = {1.0f, 1.0f, 1.0f},
     .textureIndex = static_cast<uint32_t>(sprite.textureId)
@@ -69,18 +76,10 @@ void Scene::init() {
   root->ready();
 }
 
-void Scene::process(float deltaTime) {
-  root->process(deltaTime);
+void Scene::process(float deltaTime, bool temporal) {
+  root->process(deltaTime, temporal);
   updateNode2DTransforms(*root);
 
-  // Go through every node, add unique textures to the renderer, and map its id
-  funcTree( [&](std::unique_ptr<Node> &node) -> void {
-    if (Sprite* sprite = dynamic_cast<Sprite*>(node.get())) {
-      if (sprite->dirty) {
-        updateSpriteDataOnRenderer(*sprite);
-      }
-    }
-  });
 }
 
 void Scene::recordFrame(
@@ -95,6 +94,15 @@ void Scene::recordFrame(
   std::function<void(vk::raii::CommandBuffer&)> overlayDraw,
   bool sceneToViewport
 ) {
+  // Go through every node, add unique textures to the renderer, and map its id
+  funcTree( [&](std::unique_ptr<Node> &node) -> void {
+    if (Sprite* sprite = dynamic_cast<Sprite*>(node.get())) {
+      if (sprite->dirty) {
+        updateSpriteDataOnRenderer(*sprite);
+        sprite->dirty = false;
+      }
+    }
+  });
   renderer->recordFrame(
    commandBuffer,
    swapChainImage,
@@ -110,6 +118,8 @@ void Scene::recordFrame(
 }
 
 void Scene::addSprite(std::unique_ptr<Sprite> sprite) {
+  sprite->switchParent(root.get());
+  updateNode2DTransforms(*sprite);
   pushSpriteDataToRenderer(*sprite);
   root->children.push_back(std::move(sprite));
 }

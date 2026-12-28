@@ -3,9 +3,11 @@
 #include "renderer/renderer.hpp"
 #include "nodes/node.hpp"
 #include "nodes/sprite.hpp"
+#include "utils/utils.hpp"
 #include <concepts>
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -20,7 +22,7 @@ public:
   {
     init();
   }
-  void process(float deltaTime);
+  void process(float deltaTime, bool temporal);
   void recordFrame(
     vk::raii::CommandBuffer& commandBuffer,
     vk::Image swapChainImage,
@@ -41,13 +43,14 @@ public:
   size_t getQuadCount() const { return renderer->getQuadCount(); }
   size_t getTextureCount() const { return renderer->getTextureCount(); }
   Renderer& getRenderer() { return *renderer; }
+  Node& getRoot() { return *root; }
 
   template<std::derived_from<Node> T, class... Args>
   void addNodeToRoot(Args&&... args) {
     root->children.push_back(std::make_unique<T>(std::forward<Args>(args)...));
   }
 
-  void addSprite(std::unique_ptr<Sprite> canvasItem);
+  void addSprite(std::unique_ptr<Sprite> sprite);
 
   void printDebug() {
     renderer->printDebug();
@@ -55,7 +58,7 @@ public:
 
 private:
   std::unordered_map<std::string, uint32_t> textureIdRef = {
-    {"assets/textures/texture.jpg", 0}
+    {DEFAULT_TEXTURE_PATH, 0}
   };
   std::unique_ptr<Renderer> renderer;
   std::unique_ptr<Node> root;

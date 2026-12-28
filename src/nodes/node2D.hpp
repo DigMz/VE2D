@@ -19,21 +19,38 @@ public:
     std::string name = "Node2D"
   );
 
-  void updateTransform();
+  explicit Node2D(const nlohmann::json& j);
+
+  void virtual updateTransform();
 
   glm::vec3 position;
   glm::vec2 scale;
   glm::vec1 rotation;
 
+  bool transformDirty = false;
 
   glm::vec3 get_global_position();
   glm::vec2 get_global_scale();
   glm::vec1 get_global_rotation();
 
-private:
+
+  nlohmann::json serialize() override {
+    nlohmann::json base_json = Node::serialize();
+    base_json["type"] = "Node2D";
+    base_json["position"] = {this->position.x, this->position.y, this->position.z};
+    base_json["scale"] = {this->scale.x, this->scale.y};
+    base_json["rotation"] = this->rotation.x;
+    return base_json;
+  }
+
+protected:
   glm::vec3 global_position;
   glm::vec2 global_scale;
   glm::vec1 global_rotation;
+
+  glm::vec3 lastPosition;
+  glm::vec2 lastScale;
+  glm::vec1 lastRotation;
 };
 
 // Walks the subtree rooted at `node`, updating every Node2D found (skipping

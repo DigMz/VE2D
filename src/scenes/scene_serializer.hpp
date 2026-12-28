@@ -1,0 +1,15 @@
+#pragma once
+
+#include "nodes/node.hpp"
+
+#include <nlohmann/json.hpp>
+
+#include <memory>
+#include <string>
+
+std::unique_ptr<Node> deserialize(const nlohmann::json& j);
+
+// Throws std::runtime_error on I/O failure.
+void saveSceneToFile(Node& root, const std::string& path);
+// Throws std::runtime_error on I/O or parse failure.
+std::unique_ptr<Node> loadSceneFromFile(const std::string& path);
