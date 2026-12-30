@@ -47,6 +47,7 @@
           shader-slang
           imgui
           nlohmann_json
+          box2d
         ];
 
         shellHook = ''

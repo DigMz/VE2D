@@ -21,6 +21,7 @@ find_package(Vulkan 1.4.335 REQUIRED)
 find_package(tinyobjloader REQUIRED)
 find_package(imgui CONFIG REQUIRED)
 find_package(nlohmann_json REQUIRED CONFIG)
+find_package(box2d REQUIRED CONFIG)
 # find_package(tinygltf REQUIRED)
 # find_package(KTX REQUIRED)
 
@@ -102,7 +103,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
   CXX_STANDARD_REQUIRED ON
   CXX_EXTENSIONS OFF
 )
-target_link_libraries (${PROJECT_NAME} Vulkan::cppm SDL3::SDL3 imgui::imgui nlohmann_json::nlohmann_json)
+target_link_libraries (${PROJECT_NAME} Vulkan::cppm SDL3::SDL3 imgui::imgui nlohmann_json::nlohmann_json box2d::box2d)
 target_precompile_headers(${PROJECT_NAME} PRIVATE
   <vulkan/vulkan_raii.hpp>
   <vulkan/vulkan.hpp>
